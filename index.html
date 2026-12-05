@@ -168,11 +168,18 @@ scene.add(new THREE.Points(
 ));
 
 // Controller interaction
+// Controller interaction
 const controller = renderer.xr.getController(0);
 scene.add(controller);
 
 const raycaster = new THREE.Raycaster();
 const direction = new THREE.Vector3();
+
+const pointer = new THREE.Mesh(
+  new THREE.SphereGeometry(0.035, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0x8dbbff })
+);
+scene.add(pointer);
 
 controller.addEventListener('select', () => {
   raycaster.set(
@@ -183,10 +190,11 @@ controller.addEventListener('select', () => {
   const hits = raycaster.intersectObjects(tiles, false);
 
   if (hits.length > 0) {
+    const selected = hits[0].object;
+    selected.material.color.set(0x9d7bff);
     ring.material.color.set(0x9d7bff);
   }
 });
-
 // Animation
 renderer.setAnimationLoop(() => {
   ring.rotation.z += 0.006;
