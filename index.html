@@ -4,6 +4,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuestOS Glass</title>
+
 <style>
 body {
   margin: 0;
@@ -11,16 +12,9 @@ body {
   background: #050711;
   font-family: Arial, sans-serif;
 }
-#vr {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 5;
-}
 </style>
-</head>
-<body>
- <script type="importmap">
+
+<script type="importmap">
 {
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -28,31 +22,30 @@ body {
   }
 }
 </script>
+</head>
+
+<body>
+
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { XRButton } from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/webxr/XRButton.js';
+import * as THREE from 'three';
+import { XRButton } from 'three/addons/webxr/XRButton.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050711);
-scene.fog = new THREE.Fog(0x050711, 5, 18);
 
 const camera = new THREE.PerspectiveCamera(
   70, window.innerWidth / window.innerHeight, 0.1, 100
 );
 camera.position.set(0, 1.6, 0);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
-document.body.appendChild(renderer.domElement);
 
-document.body.appendChild(
-  XRButton.createButton(renderer)
-);
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(XRButton.createButton(renderer));
 
 scene.add(new THREE.HemisphereLight(0x9bbcff, 0x17102e, 2));
 
@@ -60,57 +53,64 @@ const light = new THREE.PointLight(0x477dff, 30, 12);
 light.position.set(0, 3, -3);
 scene.add(light);
 
-// Floating glass dashboard
+// Dashboard panel
 const panel = new THREE.Group();
 panel.position.set(0, 1.6, -2.5);
 scene.add(panel);
 
 const glass = new THREE.Mesh(
-new THREE.BoxGeometry(2.8, 3.0, 0.08),  
+  new THREE.BoxGeometry(2.8, 3.0, 0.08),
   new THREE.MeshPhysicalMaterial({
     color: 0x18233c,
     roughness: 0.2,
     metalness: 0.3,
-    transmission: 0.15,
     transparent: true,
     opacity: 0.88
   })
 );
 panel.add(glass);
 
-function makeText(text, x, y, size, color) {
+// Text creator
+function makeText(text, x, y, size, color, width = 2.4, height = 0.6) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 256;
+
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,1024,256);
-ctx.font = `bold ${size}px Arial`;
-ctx.fillStyle = color;
-ctx.textAlign = 'center';
-ctx.textBaseline = 'middle';
-ctx.fillText(text, 512, 128, 950);
+  ctx.font = `bold ${size}px Arial`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 512, 128, 950);
 
   const texture = new THREE.CanvasTexture(canvas);
   const mesh = new THREE.Mesh(
-new THREE.PlaneGeometry(2.4, 0.6),
+    new THREE.PlaneGeometry(width, height),
     new THREE.MeshBasicMaterial({
       map: texture,
-      transparent: true
+      transparent: true,
+      side: THREE.DoubleSide
     })
   );
-  mesh.position.set(x,y,0.06);
-panel.add(mesh);
-return mesh;}
 
-makeText('QUESTOS GLASS', -0.95, 0.42, 70, '#ffffff');
-makeText('WELCOME BACK', -0.95, 0.08, 42, '#8dbbff');
-makeText('YOUR VIRTUAL SPACE', -0.95, -0.25, 32, '#ffffff');
-makeText('GAMES   BROWSER   SETTINGS', -0.95, -0.58, 25, '#a9baff');
+  mesh.position.set(x, y, 0.06);
+  panel.add(mesh);
+  return mesh;
+}
+
+makeText('QUESTOS GLASS', 0, 0.85, 70, '#ffffff');
+makeText('WELCOME BACK', 0, 0.43, 48, '#8dbbff');
+makeText('YOUR VIRTUAL SPACE', 0, 0.08, 36, '#ffffff');
+makeText('CHOOSE AN APP', 0, -0.30, 30, '#a9baff');
+
+// App tiles
+const tiles = [];
+
 function makeTile(label, x, color) {
   const tile = new THREE.Mesh(
     new THREE.BoxGeometry(0.48, 0.48, 0.08),
     new THREE.MeshPhysicalMaterial({
-      color: color,
+      color,
       roughness: 0.2,
       metalness: 0.3,
       transparent: true,
@@ -118,69 +118,88 @@ function makeTile(label, x, color) {
     })
   );
 
-  tile.position.set(x, -1.15, 0.1);
+  tile.position.set(x, -0.95, 0.1);
   panel.add(tile);
 
-const labelText = makeText(label, x, -1.15, 16, '#ffffff');
-labelText.scale.set(0.2, 0.2, 1);
-makeTile('GAME', -0.85, 0x315bff);
-makeTile('WEB', -0.25, 0x754cff);
-makeTile('MUSIC', 0.35, 0x315bff);
-makeTile('SET', 0.95, 0x754cff);
-// Floating glowing decoration
+  const labelText = makeText(
+    label, x, -0.95, 80, '#ffffff', 0.42, 0.14
+  );
+  labelText.position.z = 0.16;
+
+  tiles.push(tile);
+}
+
+makeTile('GAME', -0.90, 0x315bff);
+makeTile('WEB', -0.30, 0x754cff);
+makeTile('MUSIC', 0.30, 0x315bff);
+makeTile('SET', 0.90, 0x754cff);
+
+// Glowing ring
 const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(0.28, 0.025, 16, 80),
-  new THREE.MeshBasicMaterial({color:0x718cff})
+  new THREE.TorusGeometry(0.20, 0.025, 16, 80),
+  new THREE.MeshBasicMaterial({ color: 0x718cff })
 );
-ring.position.set(1.05, 0.48, 0.1);
+ring.position.set(1.05, 1.20, 0.1);
 panel.add(ring);
 
 // Stars
 const stars = new THREE.BufferGeometry();
 const points = [];
-for(let i=0;i<350;i++){
+
+for (let i = 0; i < 350; i++) {
   points.push(
-    (Math.random()-.5)*15,
-    (Math.random()-.5)*9,
-    -Math.random()*12
+    (Math.random() - 0.5) * 15,
+    (Math.random() - 0.5) * 9,
+    -Math.random() * 12
   );
 }
+
 stars.setAttribute(
   'position',
-  new THREE.Float32BufferAttribute(points,3)
+  new THREE.Float32BufferAttribute(points, 3)
 );
+
 scene.add(new THREE.Points(
   stars,
-  new THREE.PointsMaterial({color:0x9dbbff,size:0.025})
+  new THREE.PointsMaterial({
+    color: 0x9dbbff,
+    size: 0.025
+  })
 ));
 
-// Controller pointer
+// Controller interaction
 const controller = renderer.xr.getController(0);
 scene.add(controller);
 
 const raycaster = new THREE.Raycaster();
-const direction = new THREE.Vector3(0,0,-1);
+const direction = new THREE.Vector3();
+
 controller.addEventListener('select', () => {
   raycaster.set(
     controller.getWorldPosition(new THREE.Vector3()),
     controller.getWorldDirection(direction)
   );
-  const hits = raycaster.intersectObject(panel, true);
-  if(hits.length){
+
+  const hits = raycaster.intersectObjects(tiles, false);
+
+  if (hits.length > 0) {
     ring.material.color.set(0x9d7bff);
   }
 });
 
+// Animation
 renderer.setAnimationLoop(() => {
   ring.rotation.z += 0.006;
-  renderer.render(scene,camera);
+  renderer.render(scene, camera);
 });
 
+// Resize
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
+
 </body>
 </html>
