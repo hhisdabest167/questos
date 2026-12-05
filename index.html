@@ -84,15 +84,15 @@ ctx.fillText(text, 512, 128, 950);
 
   const texture = new THREE.CanvasTexture(canvas);
   const mesh = new THREE.Mesh(
-new THREE.PlaneGeometry(0.48, 0.18),
+new THREE.PlaneGeometry(2.4, 0.6),
     new THREE.MeshBasicMaterial({
       map: texture,
       transparent: true
     })
   );
   mesh.position.set(x,y,0.06);
-  panel.add(mesh);
-}
+panel.add(mesh);
+return mesh;}
 
 makeText('QUESTOS GLASS', -0.95, 0.42, 70, '#ffffff');
 makeText('WELCOME BACK', -0.95, 0.08, 42, '#8dbbff');
@@ -113,8 +113,8 @@ function makeTile(label, x, color) {
   tile.position.set(x, -1.15, 0.1);
   panel.add(tile);
 
-makeText(label, x, -1.15, 16, '#ffffff');}
-
+const labelText = makeText(label, x, -1.15, 16, '#ffffff');
+labelText.scale.set(0.2, 0.2, 1);
 makeTile('GAME', -0.85, 0x315bff);
 makeTile('WEB', -0.25, 0x754cff);
 makeTile('MUSIC', 0.35, 0x315bff);
