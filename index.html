@@ -76,9 +76,11 @@ function makeText(text, x, y, size, color) {
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,1024,256);
-  ctx.font = `bold ${size}px Arial`;
-  ctx.fillStyle = color;
-  ctx.fillText(text, 30, 160);
+ctx.font = `bold ${size}px Arial`;
+ctx.fillStyle = color;
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText(text, 512, 128, 950);
 
   const texture = new THREE.CanvasTexture(canvas);
   const mesh = new THREE.Mesh(
