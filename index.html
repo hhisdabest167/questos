@@ -84,7 +84,7 @@ ctx.fillText(text, 512, 128, 950);
 
   const texture = new THREE.CanvasTexture(canvas);
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.4, 0.6),
+new THREE.PlaneGeometry(0.48, 0.18),
     new THREE.MeshBasicMaterial({
       map: texture,
       transparent: true
@@ -113,8 +113,7 @@ function makeTile(label, x, color) {
   tile.position.set(x, -1.15, 0.1);
   panel.add(tile);
 
-  makeText(label, x - 0.12, -1.15, 22, '#ffffff');
-}
+makeText(label, x, -1.15, 16, '#ffffff');}
 
 makeTile('GAME', -0.85, 0x315bff);
 makeTile('WEB', -0.25, 0x754cff);
