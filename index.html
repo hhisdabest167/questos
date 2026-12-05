@@ -58,7 +58,7 @@ panel.position.set(0, 1.6, -2.5);
 scene.add(panel);
 
 const glass = new THREE.Mesh(
-  new THREE.BoxGeometry(2.8, 1.8, 0.08),
+new THREE.BoxGeometry(2.8, 3.0, 0.08),  
   new THREE.MeshPhysicalMaterial({
     color: 0x18233c,
     roughness: 0.2,
@@ -98,7 +98,28 @@ makeText('QUESTOS GLASS', -0.95, 0.42, 70, '#ffffff');
 makeText('WELCOME BACK', -0.95, 0.08, 42, '#8dbbff');
 makeText('YOUR VIRTUAL SPACE', -0.95, -0.25, 32, '#ffffff');
 makeText('GAMES   BROWSER   SETTINGS', -0.95, -0.58, 25, '#a9baff');
+function makeTile(label, x, color) {
+  const tile = new THREE.Mesh(
+    new THREE.BoxGeometry(0.48, 0.48, 0.08),
+    new THREE.MeshPhysicalMaterial({
+      color: color,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.85
+    })
+  );
 
+  tile.position.set(x, -1.15, 0.1);
+  panel.add(tile);
+
+  makeText(label, x - 0.12, -1.15, 22, '#ffffff');
+}
+
+makeTile('GAME', -0.85, 0x315bff);
+makeTile('WEB', -0.25, 0x754cff);
+makeTile('MUSIC', 0.35, 0x315bff);
+makeTile('SET', 0.95, 0x754cff);
 // Floating glowing decoration
 const ring = new THREE.Mesh(
   new THREE.TorusGeometry(0.28, 0.025, 16, 80),
